@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0a0a0a">
+    <title>Dhaval Protocol</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0a0a0a;
+            color: #e0e0e0;
+            min-height: 100vh;
+            min-height: 100dvh;
+            padding: env(safe-area-inset-top) 0 calc(70px + env(safe-area-inset-bottom)) 0;
+            overscroll-behavior: none;
+        }
+
+        /* Header */
+        .header {
+            position: sticky;
+            top: 0;
+            background: #0a0a0a;
+            padding: 15px 20px;
+            border-bottom: 1px solid #1a1a1a;
+            z-index: 100;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .title {
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .overall-progress {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #4CAF50;
+        }
+
+        .date-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .date-btn {
+            background: #1a1a1a;
+            border: none;
+            color: #fff;
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .date-btn:active {
+            background: #333;
+        }
+
+        .current-date {
+            font-size: 1.1rem;
+            font-weight: 600;
+            flex: 1;
+            text-align: center;
+        }
+
+        .today-indicator {
+            font-size: 0.75rem;
+            color: #4CAF50;
+            margin-top: 2px;
+        }
+
+        /* Main Content */
+        .content {
+            padding: 15px;
+        }
+
+        /* Section */
+        .section {
+            background: #111;
+            border-radius: 16px;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 18px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .section-header:active {
+            background: #1a1a1a;
+        }
+
+        .section-title {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .section-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-progress {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #4CAF50;
+        }
+
+        .section-arrow {
+            color: #666;
+            font-size: 0.8rem;
+            transition: transform 0.2s;
+        }
+
+        .section.collapsed .section-arrow {
+            transform: rotate(-90deg);
+        }
+
+        .section-tasks {
+            border-top: 1px solid #1a1a1a;
+        }
+
+        .section.collapsed .section-tasks {
+            display: none;
+        }
+
+        /* Task */
+        .task {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 16px 18px;
+            border-bottom: 1px solid #1a1a1a;
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.15s;
+        }
+
+        .task:last-child {
+            border-bottom: none;
+        }
+
+        .task:active {
+            background: #1a1a1a;
+        }
+
+        .task-check {
+            width: 28px;
+            height: 28px;
+            border: 2px solid #444;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+
+        .task.completed .task-check {
+            background: #4CAF50;
+            border-color: #4CAF50;
+        }
+
+        .task-check svg {
+            width: 16px;
+            height: 16px;
+            stroke: #fff;
+            stroke-width: 3;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .task.completed .task-check svg {
+            opacity: 1;
+        }
+
+        .task-label {
+            flex: 1;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        .task.completed .task-label {
+            color: #666;
+        }
+
+        .task-streak {
+            background: linear-gradient(135deg, #ff6b35, #f7931e);
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        /* Note input */
+        .task-note-btn {
+            color: #555;
+            padding: 5px;
+        }
+
+        .note-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .note-modal.active {
+            display: flex;
+        }
+
+        .note-modal-content {
+            background: #1a1a1a;
+            width: 100%;
+            max-width: 500px;
+            border-radius: 20px 20px 0 0;
+            padding: 20px;
+            padding-bottom: calc(20px + env(safe-area-inset-bottom));
+        }
+
+        .note-modal h3 {
+            margin-bottom: 15px;
+            font-size: 1rem;
+        }
+
+        .note-modal textarea {
+            width: 100%;
+            background: #222;
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 15px;
+            color: #fff;
+            font-size: 1rem;
+            min-height: 100px;
+            resize: none;
+        }
+
+        .note-modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .note-modal-actions button {
+            flex: 1;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .note-cancel {
+            background: #333;
+            border: none;
+            color: #fff;
+        }
+
+        .note-save {
+            background: #4CAF50;
+            border: none;
+            color: #fff;
+        }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #111;
+            border-top: 1px solid #222;
+            display: flex;
+            padding-bottom: env(safe-area-inset-bottom);
+            z-index: 100;
+        }
+
+        .nav-item {
+            flex: 1;
+            padding: 12px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: #666;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 0.7rem;
+        }
+
+        .nav-item.active {
+            color: #4CAF50;
+        }
+
+        .nav-item svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        /* Views */
+        .view {
+            display: none;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        /* Workout View */
+        .workout-type-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .workout-type-btn {
+            background: #1a1a1a;
+            border: 2px solid transparent;
+            border-radius: 12px;
+            padding: 16px 12px;
+            color: #888;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .workout-type-btn.active {
+            border-color: #4CAF50;
+            color: #fff;
+            background: rgba(76, 175, 80, 0.1);
+        }
+
+        .workout-type-btn:active {
+            background: #222;
+        }
+
+        .exercise-card {
+            background: #111;
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 12px;
+        }
+
+        .exercise-name {
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .sets-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .set-input {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 10px;
+            padding: 12px 8px;
+            color: #fff;
+            font-size: 0.9rem;
+            text-align: center;
+            width: 100%;
+        }
+
+        .set-input:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+
+        .set-label {
+            font-size: 0.7rem;
+            color: #666;
+            text-align: center;
+            margin-bottom: 4px;
+        }
+
+        /* Stats View */
+        .stat-card {
+            background: #111;
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .stat-value {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #4CAF50;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        .category-bar {
+            background: #111;
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 12px;
+        }
+
+        .category-bar-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .category-bar-name {
+            font-weight: 500;
+        }
+
+        .category-bar-percent {
+            color: #4CAF50;
+            font-weight: 600;
+        }
+
+        .progress-track {
+            background: #222;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+
+        /* Streaks */
+        .streak-card {
+            background: #111;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .streak-label {
+            font-weight: 500;
+        }
+
+        .streak-value {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .streak-current {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ff6b35, #f7931e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .streak-best {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        /* Actions */
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            padding: 20px 0;
+        }
+
+        .action-btn {
+            flex: 1;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            color: #fff;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .action-btn:active {
+            background: #222;
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-top">
+            <div class="title">Dhaval Protocol</div>
+            <div class="overall-progress" id="overallProgress">0%</div>
+        </div>
+        <div class="date-nav">
+            <button class="date-btn" onclick="changeDate(-1)">‹</button>
+            <div style="text-align: center; flex: 1;">
+                <div class="current-date" id="currentDate"></div>
+                <div class="today-indicator" id="todayIndicator"></div>
+            </div>
+            <button class="date-btn" onclick="changeDate(1)">›</button>
+        </div>
+    </div>
+
+    <div class="content">
+        <!-- Daily View -->
+        <div id="daily-view" class="view active"></div>
+
+        <!-- Workout View -->
+        <div id="workout-view" class="view">
+            <div class="workout-type-grid" id="workoutTypeGrid"></div>
+            <div id="workoutExercises"></div>
+        </div>
+
+        <!-- Stats View -->
+        <div id="stats-view" class="view">
+            <div class="stat-card">
+                <div class="stat-value" id="weeklyPercent">0%</div>
+                <div class="stat-label">This Week</div>
+            </div>
+            <div id="categoryBars"></div>
+
+            <h3 style="margin: 25px 0 15px; font-size: 1rem;">Streaks</h3>
+            <div id="streaksList"></div>
+
+            <div class="action-buttons">
+                <button class="action-btn" onclick="exportData()">Export</button>
+                <button class="action-btn" onclick="importData()">Import</button>
+            </div>
+            <input type="file" id="importFile" style="display:none" accept=".json" onchange="handleImport(event)">
+        </div>
+    </div>
+
+    <!-- Note Modal -->
+    <div class="note-modal" id="noteModal" onclick="closeNoteModal(event)">
+        <div class="note-modal-content" onclick="event.stopPropagation()">
+            <h3 id="noteTaskLabel">Add Note</h3>
+            <textarea id="noteInput" placeholder="Add a note..."></textarea>
+            <div class="note-modal-actions">
+                <button class="note-cancel" onclick="closeNoteModal()">Cancel</button>
+                <button class="note-save" onclick="saveNote()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Nav -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" onclick="switchView('daily')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 11l3 3L22 4"/>
+                <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+            </svg>
+            Today
+        </button>
+        <button class="nav-item" onclick="switchView('workout')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M6.5 6.5h11M6.5 17.5h11M4 10h2.5M4 14h2.5M17.5 10H20M17.5 14H20M6.5 10v4M17.5 10v4"/>
+            </svg>
+            Workout
+        </button>
+        <button class="nav-item" onclick="switchView('stats')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 20V10M12 20V4M6 20v-6"/>
+            </svg>
+            Stats
+        </button>
+    </nav>
+
+    <script>
+        // Protocol
+        const PROTOCOL = {
+            morning: {
+                title: 'Morning',
+                time: '7–9am',
+                tasks: [
+                    { id: 'sunlight', label: 'Sunlight (2–5 min)' },
+                    { id: 'gym', label: 'Gym session' },
+                    { id: 'blueprint', label: 'Blueprint stack' },
+                    { id: 'creatine', label: 'Creatine 5g' },
+                    { id: 'protein1', label: 'Protein shake' }
+                ]
+            },
+            'skincare-am': {
+                title: 'Skincare AM',
+                tasks: [
+                    { id: 'am-cleanser', label: 'Cleanser' },
+                    { id: 'panoxyl', label: 'PanOxyl wash' },
+                    { id: 'am-moisturizer', label: 'Moisturizer' },
+                    { id: 'sunscreen', label: 'Sunscreen SPF 50' }
+                ]
+            },
+            midday: {
+                title: 'Midday',
+                time: '12–4pm',
+                tasks: [
+                    { id: 'lunch', label: 'Lunch (protein-forward)' },
+                    { id: 'walk', label: '10 min walk' },
+                    { id: 'snack', label: 'Afternoon protein snack' }
+                ]
+            },
+            evening: {
+                title: 'Evening',
+                time: '8–11pm',
+                tasks: [
+                    { id: 'dinner', label: 'Dinner (protein-first)' },
+                    { id: 'magnesium', label: 'Magnesium' },
+                    { id: 'winddown', label: 'Wind-down (no screens)' },
+                    { id: 'bed', label: 'In bed by 11pm' }
+                ]
+            },
+            'skincare-pm': {
+                title: 'Skincare PM',
+                tasks: [
+                    { id: 'pm-cleanser', label: 'Cleanser' },
+                    { id: 'treatment', label: 'Differin / Azelaic' },
+                    { id: 'pm-moisturizer', label: 'PM Moisturizer' }
+                ]
+            }
+        };
+
+        const WORKOUTS = {
+            'strength-a': { label: 'Strength A', exercises: [
+                { id: 'squat', name: 'Squat' },
+                { id: 'bench', name: 'Bench Press' },
+                { id: 'row', name: 'Barbell Row' }
+            ]},
+            'strength-b': { label: 'Strength B', exercises: [
+                { id: 'deadlift', name: 'Deadlift' },
+                { id: 'ohp', name: 'Overhead Press' },
+                { id: 'pulldown', name: 'Lat Pulldown' }
+            ]},
+            'strength-c': { label: 'Strength C', exercises: [
+                { id: 'legpress', name: 'Leg Press' },
+                { id: 'incline', name: 'Incline DB Press' },
+                { id: 'seated-row', name: 'Seated Row' },
+                { id: 'rdl', name: 'RDL' }
+            ]},
+            'cardio': { label: 'Cardio', exercises: [
+                { id: 'cardio', name: 'Zone 2 (30–45 min)', isCardio: true },
+                { id: 'mobility', name: 'Mobility/Core (10 min)', isCardio: true }
+            ]},
+            'rest': { label: 'Rest', exercises: [
+                { id: 'long-walk', name: 'Long Walk', isCardio: true },
+                { id: 'stretch', name: 'Light Stretch', isCardio: true }
+            ]}
+        };
+
+        const STREAK_ITEMS = [
+            { id: 'gym', label: 'Gym Sessions' },
+            { id: 'sunlight', label: 'Morning Sunlight' },
+            { id: 'bed', label: 'Bed by 11pm' },
+            { id: 'protein1', label: 'Morning Protein' },
+            { id: 'am-cleanser', label: 'AM Skincare' },
+            { id: 'pm-cleanser', label: 'PM Skincare' }
+        ];
+
+        // State
+        let currentDate = new Date();
+        let data = {};
+        let currentNoteTask = null;
+        let collapsedSections = {};
+
+        // Init
+        function init() {
+            loadData();
+            updateHeader();
+            renderDaily();
+            renderWorkout();
+            renderStats();
+        }
+
+        // Data
+        function getDateKey(date = currentDate) {
+            return date.toISOString().split('T')[0];
+        }
+
+        function loadData() {
+            const stored = localStorage.getItem('dhaval-protocol-v2');
+            if (stored) data = JSON.parse(stored);
+        }
+
+        function saveData() {
+            localStorage.setItem('dhaval-protocol-v2', JSON.stringify(data));
+        }
+
+        function getDayData(dateKey = getDateKey()) {
+            if (!data[dateKey]) {
+                data[dateKey] = { tasks: {}, notes: {}, workout: { type: null, exercises: {} } };
+            }
+            return data[dateKey];
+        }
+
+        // Date Navigation
+        function changeDate(delta) {
+            currentDate.setDate(currentDate.getDate() + delta);
+            updateHeader();
+            renderDaily();
+            renderWorkout();
+        }
+
+        function updateHeader() {
+            const options = { weekday: 'short', month: 'short', day: 'numeric' };
+            document.getElementById('currentDate').textContent = currentDate.toLocaleDateString('en-US', options);
+
+            const today = new Date();
+            const isToday = getDateKey() === today.toISOString().split('T')[0];
+            document.getElementById('todayIndicator').textContent = isToday ? 'Today' : '';
+
+            updateOverallProgress();
+        }
+
+        function updateOverallProgress() {
+            const dayData = getDayData();
+            let total = 0, completed = 0;
+
+            Object.values(PROTOCOL).forEach(section => {
+                section.tasks.forEach(task => {
+                    total++;
+                    if (dayData.tasks[task.id]) completed++;
+                });
+            });
+
+            const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
+            document.getElementById('overallProgress').textContent = `${percent}%`;
+        }
+
+        // View Switching
+        function switchView(view) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+            document.getElementById(`${view}-view`).classList.add('active');
+            document.querySelector(`.nav-item[onclick="switchView('${view}')"]`).classList.add('active');
+
+            if (view === 'stats') renderStats();
+        }
+
+        // Render Daily
+        function renderDaily() {
+            const container = document.getElementById('daily-view');
+            const dayData = getDayData();
+            let html = '';
+
+            Object.entries(PROTOCOL).forEach(([sectionId, section]) => {
+                let completed = 0;
+                section.tasks.forEach(task => {
+                    if (dayData.tasks[task.id]) completed++;
+                });
+                const progress = Math.round((completed / section.tasks.length) * 100);
+                const isCollapsed = collapsedSections[sectionId];
+
+                html += `
+                    <div class="section ${isCollapsed ? 'collapsed' : ''}" data-section="${sectionId}">
+                        <div class="section-header" onclick="toggleSection('${sectionId}')">
+                            <span class="section-title">${section.title}${section.time ? ` · ${section.time}` : ''}</span>
+                            <div class="section-info">
+                                <span class="section-progress">${progress}%</span>
+                                <span class="section-arrow">▼</span>
+                            </div>
+                        </div>
+                        <div class="section-tasks">
+                            ${section.tasks.map(task => {
+                                const isCompleted = dayData.tasks[task.id] || false;
+                                const streak = calculateStreak(task.id);
+                                const hasNote = dayData.notes[task.id];
+
+                                return `
+                                    <div class="task ${isCompleted ? 'completed' : ''}" onclick="toggleTask('${task.id}')">
+                                        <div class="task-check">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                                <polyline points="20 6 9 17 4 12"/>
+                                            </svg>
+                                        </div>
+                                        <span class="task-label">${task.label}${hasNote ? ' 📝' : ''}</span>
+                                        ${streak >= 3 ? `<span class="task-streak">${streak}d</span>` : ''}
+                                        <span class="task-note-btn" onclick="event.stopPropagation(); openNoteModal('${task.id}', '${task.label}')">⋮</span>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function toggleSection(sectionId) {
+            collapsedSections[sectionId] = !collapsedSections[sectionId];
+            renderDaily();
+        }
+
+        function toggleTask(taskId) {
+            const dayData = getDayData();
+            dayData.tasks[taskId] = !dayData.tasks[taskId];
+            saveData();
+            renderDaily();
+            updateOverallProgress();
+        }
+
+        // Notes
+        function openNoteModal(taskId, label) {
+            currentNoteTask = taskId;
+            const dayData = getDayData();
+            document.getElementById('noteTaskLabel').textContent = label;
+            document.getElementById('noteInput').value = dayData.notes[taskId] || '';
+            document.getElementById('noteModal').classList.add('active');
+            document.getElementById('noteInput').focus();
+        }
+
+        function closeNoteModal(e) {
+            if (e && e.target !== document.getElementById('noteModal')) return;
+            document.getElementById('noteModal').classList.remove('active');
+            currentNoteTask = null;
+        }
+
+        function saveNote() {
+            if (!currentNoteTask) return;
+            const dayData = getDayData();
+            const note = document.getElementById('noteInput').value.trim();
+            if (note) {
+                dayData.notes[currentNoteTask] = note;
+            } else {
+                delete dayData.notes[currentNoteTask];
+            }
+            saveData();
+            closeNoteModal();
+            renderDaily();
+        }
+
+        // Workout
+        function renderWorkout() {
+            const dayData = getDayData();
+            const type = dayData.workout.type;
+
+            // Type buttons
+            let typeHtml = '';
+            Object.entries(WORKOUTS).forEach(([id, workout]) => {
+                typeHtml += `
+                    <button class="workout-type-btn ${type === id ? 'active' : ''}" onclick="setWorkoutType('${id}')">
+                        ${workout.label}
+                    </button>
+                `;
+            });
+            document.getElementById('workoutTypeGrid').innerHTML = typeHtml;
+
+            // Exercises
+            const container = document.getElementById('workoutExercises');
+            if (!type || !WORKOUTS[type]) {
+                container.innerHTML = '<div class="empty-state">Select a workout type</div>';
+                return;
+            }
+
+            const exercises = WORKOUTS[type].exercises;
+            let html = '';
+
+            if (exercises[0]?.isCardio) {
+                exercises.forEach(ex => {
+                    const checked = dayData.workout.exercises[ex.id]?.completed || false;
+                    html += `
+                        <div class="task ${checked ? 'completed' : ''}" onclick="toggleCardio('${ex.id}')">
+                            <div class="task-check">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                    <polyline points="20 6 9 17 4 12"/>
+                                </svg>
+                            </div>
+                            <span class="task-label">${ex.name}</span>
+                        </div>
+                    `;
+                });
+            } else {
+                exercises.forEach(ex => {
+                    const exData = dayData.workout.exercises[ex.id] || { sets: ['', '', '', ''] };
+                    html += `
+                        <div class="exercise-card">
+                            <div class="exercise-name">${ex.name}</div>
+                            <div class="sets-grid">
+                                ${[0, 1, 2, 3].map(i => `
+                                    <div>
+                                        <div class="set-label">Set ${i + 1}</div>
+                                        <input type="text" class="set-input" placeholder="lb×reps"
+                                               value="${exData.sets?.[i] || ''}"
+                                               onchange="updateSet('${ex.id}', ${i}, this.value)">
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            container.innerHTML = html;
+        }
+
+        function setWorkoutType(type) {
+            const dayData = getDayData();
+            dayData.workout.type = type;
+            saveData();
+            renderWorkout();
+        }
+
+        function toggleCardio(exId) {
+            const dayData = getDayData();
+            if (!dayData.workout.exercises[exId]) dayData.workout.exercises[exId] = {};
+            dayData.workout.exercises[exId].completed = !dayData.workout.exercises[exId].completed;
+            saveData();
+            renderWorkout();
+        }
+
+        function updateSet(exId, idx, value) {
+            const dayData = getDayData();
+            if (!dayData.workout.exercises[exId]) dayData.workout.exercises[exId] = { sets: ['', '', '', ''] };
+            if (!dayData.workout.exercises[exId].sets) dayData.workout.exercises[exId].sets = ['', '', '', ''];
+            dayData.workout.exercises[exId].sets[idx] = value;
+            saveData();
+        }
+
+        // Stats
+        function renderStats() {
+            const today = new Date();
+            const startOfWeek = new Date(today);
+            startOfWeek.setDate(today.getDate() - today.getDay());
+
+            let totalTasks = 0, completedTasks = 0;
+            const categoryStats = {};
+
+            Object.keys(PROTOCOL).forEach(cat => {
+                categoryStats[cat] = { total: 0, completed: 0, label: PROTOCOL[cat].title };
+            });
+
+            for (let i = 0; i < 7; i++) {
+                const date = new Date(startOfWeek);
+                date.setDate(startOfWeek.getDate() + i);
+                const dateKey = date.toISOString().split('T')[0];
+
+                Object.entries(PROTOCOL).forEach(([sectionId, section]) => {
+                    section.tasks.forEach(task => {
+                        totalTasks++;
+                        categoryStats[sectionId].total++;
+                        if (data[dateKey]?.tasks?.[task.id]) {
+                            completedTasks++;
+                            categoryStats[sectionId].completed++;
+                        }
+                    });
+                });
+            }
+
+            const weeklyPercent = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+            document.getElementById('weeklyPercent').textContent = `${weeklyPercent}%`;
+
+            // Category bars
+            let barsHtml = '';
+            Object.values(categoryStats).forEach(cat => {
+                const percent = cat.total > 0 ? Math.round((cat.completed / cat.total) * 100) : 0;
+                barsHtml += `
+                    <div class="category-bar">
+                        <div class="category-bar-header">
+                            <span class="category-bar-name">${cat.label}</span>
+                            <span class="category-bar-percent">${percent}%</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" style="width: ${percent}%"></div>
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('categoryBars').innerHTML = barsHtml;
+
+            // Streaks
+            let streaksHtml = '';
+            STREAK_ITEMS.forEach(item => {
+                const current = calculateStreak(item.id);
+                const best = calculateBestStreak(item.id);
+                streaksHtml += `
+                    <div class="streak-card">
+                        <span class="streak-label">${item.label}</span>
+                        <div class="streak-value">
+                            <span class="streak-current">${current}</span>
+                            <span class="streak-best">Best: ${best}</span>
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('streaksList').innerHTML = streaksHtml;
+        }
+
+        function calculateStreak(taskId) {
+            let streak = 0;
+            const today = new Date();
+            for (let i = 0; i < 365; i++) {
+                const date = new Date(today);
+                date.setDate(today.getDate() - i);
+                const dateKey = date.toISOString().split('T')[0];
+                if (data[dateKey]?.tasks?.[taskId]) {
+                    streak++;
+                } else if (i > 0) {
+                    break;
+                }
+            }
+            return streak;
+        }
+
+        function calculateBestStreak(taskId) {
+            let best = 0, current = 0;
+            Object.keys(data).sort().forEach(dateKey => {
+                if (data[dateKey]?.tasks?.[taskId]) {
+                    current++;
+                    best = Math.max(best, current);
+                } else {
+                    current = 0;
+                }
+            });
+            return best;
+        }
+
+        // Export/Import
+        function exportData() {
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `dhaval-protocol-${getDateKey()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importData() {
+            document.getElementById('importFile').click();
+        }
+
+        function handleImport(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                try {
+                    data = { ...data, ...JSON.parse(ev.target.result) };
+                    saveData();
+                    renderDaily();
+                    renderStats();
+                    alert('Imported!');
+                } catch (err) {
+                    alert('Error: ' + err.message);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // Swipe navigation
+        let touchStartX = 0;
+        document.addEventListener('touchstart', e => {
+            touchStartX = e.touches[0].clientX;
+        }, { passive: true });
+
+        document.addEventListener('touchend', e => {
+            const diff = e.changedTouches[0].clientX - touchStartX;
+            if (Math.abs(diff) > 80) {
+                changeDate(diff > 0 ? -1 : 1);
+            }
+        }, { passive: true });
+
+        // Init
+        init();
+    </script>
+</body>
+</html>
